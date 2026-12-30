@@ -66,6 +66,8 @@ ORDER BY days_overdue DESC;
 Concepts: `LEFT JOIN` (keep unmatched rows to find invoices with no payment), `CASE WHEN` (if/else labeling), date math with `julianday()`.
 Confirmed: 7 unpaid invoices found, worst is Client 9 at 170 days overdue.
 
+**Later update:** the saved report now uses a fixed as-of date (July 31, 2026) and standard aging buckets, so its results no longer change depending on the day it is run. The query above is the first version.
+
 ### 6. High-Spend Departments (Report 4 — queries/04_expense_by_department.sql)
 ```sql
 SELECT department, SUM(amount) AS total_spent
@@ -95,5 +97,13 @@ ORDER BY r.month;
 Concept: `CTE` (`WITH ... AS (...)`) — build named temporary results, then join them together.
 Confirmed: 7 months of P&L; caught a real loss month (2026-04: -$11,020.92).
 
-## All 5 reports complete
-Concepts covered end to end: SELECT, WHERE, ORDER BY, GROUP BY, HAVING, INNER JOIN, LEFT JOIN, CASE WHEN, date functions, CTE.
+### 8. Month-over-Month Growth (Report 6 — queries/06_revenue_growth.sql)
+Concept: window function `LAG(revenue) OVER (ORDER BY month)` — read a value from the previous row without collapsing rows the way `GROUP BY` does.
+Watch out: July is a partial month, so its -51.9% is overstated.
+
+### 9. Sales vs. Invoices (Report 7 — queries/07_sales_vs_invoices.sql)
+Concept: total each table in its own CTE before joining. Joining raw rows would repeat each sale once per invoice and inflate the totals.
+Result: $452,212 in sales vs. $183,920 invoiced. The practice data was generated without linking the two.
+
+## All 7 reports complete
+Concepts covered end to end: SELECT, WHERE, ORDER BY, GROUP BY, HAVING, INNER JOIN, LEFT JOIN, CASE WHEN, date functions, CTE, window functions (LAG).
